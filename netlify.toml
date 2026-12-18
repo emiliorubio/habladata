@@ -5,7 +5,7 @@
   command = "node scripts/write-redirects.js && npm run build"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
   NPM_FLAGS = "--include=dev"
 
 # El proxy /api/* se genera en public/_redirects desde la variable API_ORIGIN.
