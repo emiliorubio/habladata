@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "npm",
+      "script": "build",
+      "label": "npm: build",
+      "problemMatcher": ["$tsc"],
+      "detail": "tsc -p tsconfig.json"
+    },
+    {
+      "type": "npm",
+      "script": "dev",
+      "label": "npm: dev",
+      "problemMatcher": [],
+      "detail": "tsx watch src/index.ts"
+    }
+  ]
+}

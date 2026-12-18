@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Local uploads / temporary audio
+uploads/
+*.tmp
+*.part
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Netlify local state
+.netlify/

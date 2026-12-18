@@ -1,0 +1,780 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0ea5a4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HablaData</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: linear-gradient(180deg,#07111f 0%, #0b1020 100%); }
+    .card { background: rgba(17,24,39,.92); border: 1px solid rgba(148,163,184,.14); box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+    .muted { color: #94a3b8; }
+    .btn { transition: .15s ease; }
+    .btn:active { transform: scale(.99); }
+    input, select, textarea { background: #0f172a !important; border-color: #334155 !important; color: #e5e7eb !important; }
+    input::placeholder, textarea::placeholder { color: #64748b; }
+    .pill { border:1px solid rgba(148,163,184,.2); }
+    .hidden-soft { display:none; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen">
+  <div class="max-w-6xl mx-auto p-3 sm:p-5 md:p-6 space-y-4 md:space-y-5">
+    <header class="card rounded-2xl p-4 sm:p-5">
+      <div class="flex items-start sm:items-center justify-between gap-3 flex-col sm:flex-row">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-teal-500/15 border border-teal-400/20 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-7 h-7 text-teal-300" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.8L3 20l1.2-3.8A7.4 7.4 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.25em] text-teal-300/80">Encuestas con voz</p>
+            <h1 class="text-2xl sm:text-3xl font-bold leading-tight">HablaData</h1>
+            <p class="muted text-sm mt-1">Crea encuestas, captura respuestas y prepara audios desde tu celular o computador.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <div id="installBox" class="hidden-soft w-full sm:w-auto">
+            <button id="installBtn" class="btn w-full sm:w-auto px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 font-medium">Instalar app</button>
+          </div>
+          <div class="pill rounded-xl px-3 py-2 text-sm bg-slate-900/50">
+            <span class="muted">Estado:</span>
+            <span id="healthBadge" class="ml-1 px-2 py-0.5 rounded bg-slate-700 text-xs">comprobando...</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
+      <div class="lg:col-span-2 space-y-4 md:space-y-5">
+
+        <section class="card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-semibold">Crear una encuesta</h2>
+              <p class="muted text-sm">Puedes escribirla manualmente o crearla desde una foto.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mb-4">
+            <button id="tabManual" type="button" class="btn rounded-xl px-3 py-3 font-medium bg-teal-600 text-white">Escribir manualmente</button>
+            <button id="tabFoto" type="button" class="btn rounded-xl px-3 py-3 font-medium bg-slate-800 text-slate-200 border border-slate-700">Crear desde una foto</button>
+          </div>
+
+          <form id="surveyForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="text-sm">Nombre de la encuesta
+              <input name="title" required class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="Ej: Satisfacción de atención" />
+            </label>
+            <label class="text-sm">Tipo de encuesta
+              <select name="mode" class="mt-1 w-full rounded-xl border px-3 py-3">
+                <option value="presencial">Presencial</option>
+                <option value="virtual">Virtual</option>
+              </select>
+            </label>
+            <label class="text-sm">Lugar o canal
+              <input name="channel_or_location" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="Ej: Sucursal Centro / WhatsApp / Web" />
+            </label>
+            <label class="text-sm">Nombre del encuestador (opcional)
+              <input name="interviewer_name" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="Ej: Ana" />
+            </label>
+            <label class="text-sm md:col-span-2">Descripción (opcional)
+              <input name="description" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="¿Para qué es esta encuesta?" />
+            </label>
+            <label class="text-sm md:col-span-2">Preguntas (una por línea)
+              <textarea name="questions" rows="5" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="¿Cómo calificarías la atención?&#10;¿Qué podemos mejorar?&#10;¿Nos recomendarías?"></textarea>
+            </label>
+            <div class="md:col-span-2">
+              <button class="btn w-full sm:w-auto px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 font-semibold">Guardar encuesta</button>
+            </div>
+          </form>
+
+          <div id="photoPanel" class="hidden-soft space-y-3">
+            <div class="rounded-xl bg-slate-900/50 border border-slate-700/60 p-4 text-sm muted">
+              Sube una foto de la encuesta (papel o captura). HablaData la leerá y creará la encuesta automáticamente.
+            </div>
+            <label class="text-sm block">Foto de la encuesta
+              <input id="surveyImageInput" type="file" accept="image/*" capture="environment" class="mt-1 w-full rounded-xl border px-3 py-3" />
+            </label>
+            <label class="text-sm block">Tipo de encuesta
+              <select id="surveyImageMode" class="mt-1 w-full rounded-xl border px-3 py-3">
+                <option value="presencial">Presencial</option>
+                <option value="virtual">Virtual</option>
+              </select>
+            </label>
+            <label class="text-sm block">Nota para ayudar a entenderla (opcional)
+              <input id="surveyImageHint" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="Ej: encuesta de satisfacción para clientes de tienda" />
+            </label>
+            <button id="createFromPhotoBtn" type="button" class="btn w-full sm:w-auto px-5 py-3 rounded-xl bg-pink-600 hover:bg-pink-500 font-semibold">Crear encuesta desde la foto</button>
+            <p id="photoStatus" class="text-sm muted"></p>
+          </div>
+        </section>
+
+        <section class="card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3 flex-col sm:flex-row mb-4">
+            <div>
+              <h2 class="text-lg font-semibold">Audio de encuesta (2 voces)</h2>
+              <p class="muted text-sm">Escucha un ejemplo con voz de encuestador y encuestado en un solo audio. También puedes generar uno nuevo.</p>
+            </div>
+            <button id="demoTwoVoicesBtn" type="button" class="btn w-full sm:w-auto px-4 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 font-medium">Generar demo de 2 voces</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <label class="text-sm">Voz del encuestador
+              <select id="demoInterviewerVoice" class="mt-1 w-full rounded-xl border px-3 py-3"></select>
+            </label>
+            <label class="text-sm">Voz del encuestado
+              <select id="demoIntervieweeVoice" class="mt-1 w-full rounded-xl border px-3 py-3"></select>
+            </label>
+          </div>
+
+          <div class="rounded-xl bg-slate-900/50 border border-slate-700/60 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <p class="font-medium">Ejemplo listo</p>
+                <p class="text-sm muted">Encuestador: Ana · Encuestado: Cliente</p>
+              </div>
+              <a id="downloadDemoLink" href="/demo-encuesta-dos-voces.mp3" download="habladata-encuesta-dos-voces.mp3" class="btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-medium text-sm">Descargar audio</a>
+            </div>
+            <audio id="demoPlayer" controls class="w-full" src="/demo-encuesta-dos-voces.mp3"></audio>
+            <p id="demoStatus" class="text-sm muted">Puedes reproducirlo o descargarlo.</p>
+          </div>
+        </section>
+
+        <section class="card rounded-2xl p-4 sm:p-5">
+          <div class="mb-4">
+            <h2 class="text-lg font-semibold">Entrevista paso a paso</h2>
+            <p class="muted text-sm">Graba tu voz, escribe lo que debe contestar la otra persona y HablaData arma una sola grabación al final.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+            <label class="text-sm">Voz de quien responde
+              <select id="interviewVoice" class="mt-1 w-full rounded-xl border px-3 py-3"></select>
+            </label>
+            <label class="text-sm">Lo que debe responder (escríbelo antes de grabar)
+              <input id="interviewAnswer" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="Ej: Sí, me recomiendo esta marca porque..." />
+            </label>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 mb-3">
+            <button id="recordBtn" type="button" class="btn w-full sm:w-auto px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 font-semibold">🎤 Grabar mi parte</button>
+            <button id="finishInterviewBtn" type="button" class="btn w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold disabled:opacity-40" disabled>Terminar y descargar audio</button>
+          </div>
+
+          <p id="recordStatus" class="text-sm muted mb-3">Listo para empezar. Para grabar desde el celular, abre la app con HTTPS o desde localhost.</p>
+          <audio id="lastUserAudio" controls class="w-full hidden-soft mb-3"></audio>
+
+          <div id="interviewTurns" class="space-y-2 text-sm">
+            <p class="muted">Todavía no hay turnos grabados.</p>
+          </div>
+        </section>
+
+        <section class="card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-semibold">Unir audios de WhatsApp</h2>
+              <p class="muted text-sm">Selecciona varios audios y HablaData los junta en uno solo.</p>
+            </div>
+          </div>
+          <form id="mergeForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="text-sm md:col-span-2">Audios (elige 2 o más)
+              <input type="file" name="files" id="mergeFiles" multiple accept="audio/*,.ogg,.opus,.m4a,.mp3,.wav" class="mt-1 w-full rounded-xl border px-3 py-3" />
+            </label>
+            <label class="text-sm">Nombre de salida (opcional)
+              <input id="mergeName" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="encuesta-unida" />
+            </label>
+            <div class="flex items-end">
+              <button class="btn w-full px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold">Unir audios</button>
+            </div>
+          </form>
+          <p id="mergeFilesHint" class="muted text-xs mt-3"></p>
+        </section>
+
+        <section class="card rounded-2xl p-4 sm:p-5">
+          <div class="mb-4">
+            <h2 class="text-lg font-semibold">Mejorar un audio</h2>
+            <p class="muted text-sm">Recorta, ajusta volumen o velocidad y descarga el resultado.</p>
+          </div>
+          <form id="modifyForm" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <label class="text-sm md:col-span-2">Audio a modificar
+              <input type="file" name="file" accept="audio/*,.ogg,.opus,.m4a,.mp3,.wav" class="mt-1 w-full rounded-xl border px-3 py-3" />
+            </label>
+            <label class="text-sm">Velocidad
+              <select name="speed" class="mt-1 w-full rounded-xl border px-3 py-3">
+                <option value="">Normal</option>
+                <option value="0.9">Más lenta (0.9x)</option>
+                <option value="1.1">Más rápida (1.1x)</option>
+                <option value="1.25">Rápida (1.25x)</option>
+              </select>
+            </label>
+            <label class="text-sm">Recortar inicio (segundos)
+              <input name="startSec" type="number" step="0.1" min="0" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="0" />
+            </label>
+            <label class="text-sm">Recortar final (segundos)
+              <input name="endSec" type="number" step="0.1" min="0" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="" />
+            </label>
+            <label class="text-sm">Volumen
+              <select name="volumeDb" class="mt-1 w-full rounded-xl border px-3 py-3">
+                <option value="">Sin cambio</option>
+                <option value="-3">Un poco más bajo</option>
+                <option value="3">Un poco más alto</option>
+                <option value="6">Más alto</option>
+              </select>
+            </label>
+            <div class="md:col-span-3">
+              <label class="text-sm flex items-center gap-2">
+                <input type="checkbox" name="normalizeLoudness" class="w-4 h-4" checked />
+                Mejorar volumen automáticamente
+              </label>
+            </div>
+            <div class="md:col-span-3">
+              <button class="btn w-full sm:w-auto px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 font-semibold">Aplicar cambios</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card rounded-2xl p-4 sm:p-5">
+          <div class="mb-4">
+            <h2 class="text-lg font-semibold">Guardar una respuesta</h2>
+            <p class="muted text-sm">Registra una respuesta de una encuesta presencial o virtual.</p>
+          </div>
+          <form id="responseForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="text-sm">Encuesta
+              <select name="survey_id" id="responseSurveyId" required class="mt-1 w-full rounded-xl border px-3 py-3">
+                <option value="">Selecciona una encuesta</option>
+              </select>
+            </label>
+            <label class="text-sm">Tipo
+              <select name="mode" class="mt-1 w-full rounded-xl border px-3 py-3">
+                <option value="presencial">Presencial</option>
+                <option value="virtual">Virtual</option>
+              </select>
+            </label>
+            <label class="text-sm">Nombre de la persona (opcional)
+              <input name="respondent_name" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="Nombre" />
+            </label>
+            <label class="text-sm">Encuestador / canal
+              <input name="interviewer_name" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="Ej: Ana / WhatsApp" />
+            </label>
+            <label class="text-sm md:col-span-2">Respuesta
+              <textarea name="answer_text" rows="3" class="mt-1 w-full rounded-xl border px-3 py-3" placeholder="Escribe la respuesta..."></textarea>
+            </label>
+            <div class="md:col-span-2">
+              <button class="btn w-full sm:w-auto px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold">Guardar respuesta</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <div class="space-y-4 md:space-y-5">
+        <section class="card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-semibold">Mis encuestas</h2>
+            <button id="refreshSurveysBtn" class="text-sm px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600">Actualizar</button>
+          </div>
+          <div id="surveysList" class="space-y-2 text-sm max-h-[360px] overflow-auto pr-1">
+            <p class="muted">Todavía no hay encuestas.</p>
+          </div>
+        </section>
+
+        <section class="card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-semibold">Último audio</h2>
+            <button id="downloadCurrentBtn" class="text-sm px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40" disabled>Descargar</button>
+          </div>
+          <audio id="player" controls class="w-full"></audio>
+          <p id="playerMeta" class="mt-3 text-sm muted">Aquí aparecerá el último audio generado o unido.</p>
+        </section>
+
+        <section class="card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-lg font-semibold">Actividad</h2>
+            <button id="clearLogBtn" class="text-xs px-2 py-1 rounded bg-slate-700 hover:bg-slate-600">Limpiar</button>
+          </div>
+          <div id="log" class="text-xs bg-slate-950/70 border border-slate-800 rounded-xl p-3 min-h-[140px] max-h-[320px] overflow-auto whitespace-pre-wrap break-words">Listo.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+    const $ = (id) => document.getElementById(id);
+    const logEl = $('log');
+    const player = $('player');
+    const playerMeta = $('playerMeta');
+    let currentAudioUrl = '';
+    let currentAudioName = 'habladata-audio.mp3';
+    let deferredInstallPrompt = null;
+
+    function log(title, detail) {
+      const time = new Date().toLocaleTimeString();
+      const body = typeof detail === 'string' ? detail : JSON.stringify(detail, null, 2);
+      logEl.textContent = '[' + time + '] ' + title + (body ? '\n' + body : '') + '\n\n' + logEl.textContent;
+    }
+
+    function friendlyError(err) {
+      if (!err) return 'Ocurrió un problema.';
+      if (typeof err === 'string') return err;
+      return err.error || err.message || 'Ocurrió un problema.';
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(API + path, options);
+      const text = await res.text();
+      let data;
+      try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
+      if (!res.ok) {
+        const error = new Error((data && data.error) || ('HTTP ' + res.status));
+        error.data = data;
+        throw error;
+      }
+      return data;
+    }
+
+    function setPlayer(url, name, label) {
+      if (!url) return;
+      currentAudioUrl = url;
+      currentAudioName = name || 'habladata-audio.mp3';
+      player.src = url;
+      player.load();
+      playerMeta.textContent = label || 'Audio listo para reproducir.';
+      $('downloadCurrentBtn').disabled = false;
+      $('downloadCurrentBtn').onclick = () => downloadUrl(currentAudioUrl, currentAudioName);
+    }
+
+    async function downloadUrl(url, filename) {
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        const objectUrl = URL.createObjectURL(blob);
+        a.href = objectUrl;
+        a.download = filename || 'habladata-audio.mp3';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      } catch (e) {
+        // fallback
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename || 'habladata-audio.mp3';
+        a.target = '_blank';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    }
+
+    function extractPlayableUrl(payload) {
+      if (!payload || typeof payload !== 'object') return null;
+      const candidates = [payload.asset, payload.merged_asset, payload.merged, payload.interviewer, payload.interviewee].filter(Boolean);
+      for (const c of candidates) {
+        const url = c.public_url || c.signed_url || c.url;
+        if (url) return { url, asset: c };
+      }
+      return null;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]));
+    }
+
+    async function loadVoiceOptions() {
+      const fallback = [
+        { id: 'marin', label: 'Marin (recomendada, muy natural)' },
+        { id: 'cedar', label: 'Cedar (recomendada, muy natural)' },
+        { id: 'coral', label: 'Coral (cálida)' },
+        { id: 'ash', label: 'Ash (suave)' },
+        { id: 'sage', label: 'Sage (serena)' },
+        { id: 'alloy', label: 'Alloy (neutra)' },
+        { id: 'nova', label: 'Nova (clara)' },
+        { id: 'onyx', label: 'Onyx (profunda)' }
+      ];
+      let voices = fallback;
+      try {
+        const data = await api('/api/audio/tts/voices');
+        if (data.items && data.items.length) voices = data.items;
+      } catch {}
+      const html = voices.map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.label)}</option>`).join('');
+      [['demoInterviewerVoice','marin'], ['demoIntervieweeVoice','cedar'], ['interviewVoice','cedar']].forEach(([id, def]) => {
+        const sel = $(id);
+        if (!sel) return;
+        sel.innerHTML = html;
+        if (voices.some(v => v.id === def)) sel.value = def;
+      });
+    }
+
+    function setTab(tab) {
+      const manual = tab === 'manual';
+      $('surveyForm').classList.toggle('hidden-soft', !manual);
+      $('photoPanel').classList.toggle('hidden-soft', manual);
+      $('tabManual').className = 'btn rounded-xl px-3 py-3 font-medium ' + (manual ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-200 border border-slate-700');
+      $('tabFoto').className = 'btn rounded-xl px-3 py-3 font-medium ' + (!manual ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-200 border border-slate-700');
+    }
+
+    async function refreshSurveys() {
+      try {
+        const data = await api('/api/surveys?limit=30');
+        const items = data.items || [];
+        const list = $('surveysList');
+        const select = $('responseSurveyId');
+        const selected = select.value;
+        select.innerHTML = '<option value="">Selecciona una encuesta</option>' + items.map(s => `<option value="${s.id}">${escapeHtml(s.title || 'Encuesta')}</option>`).join('');
+        if (selected) select.value = selected;
+        if (!items.length) {
+          list.innerHTML = '<p class="muted">Todavía no hay encuestas.</p>';
+          return;
+        }
+        list.innerHTML = items.map(s => `
+          <div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/50">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-medium truncate">${escapeHtml(s.title || 'Encuesta')}</div>
+              <span class="text-[10px] px-2 py-0.5 rounded ${s.mode === 'virtual' ? 'bg-cyan-700/60 text-cyan-100' : 'bg-amber-700/60 text-amber-100'}">${s.mode === 'virtual' ? 'Virtual' : 'Presencial'}</span>
+            </div>
+            <div class="muted text-xs mt-1">${escapeHtml(s.status || 'activa')}${s.location ? ' · ' + escapeHtml(s.location) : ''}${s.remote_channel ? ' · ' + escapeHtml(s.remote_channel) : ''}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        log('No se pudieron cargar las encuestas', friendlyError(err.data || err.message));
+      }
+    }
+
+    // Health
+    (async () => {
+      try {
+        await api('/api/health');
+        $('healthBadge').textContent = 'conectado';
+        $('healthBadge').className = 'ml-1 px-2 py-0.5 rounded bg-emerald-700/70 text-emerald-100 text-xs';
+      } catch (err) {
+        $('healthBadge').textContent = 'sin conexión';
+        $('healthBadge').className = 'ml-1 px-2 py-0.5 rounded bg-rose-700/70 text-rose-100 text-xs';
+      }
+      refreshSurveys();
+      loadVoiceOptions();
+    })();
+
+    // Tabs
+    $('tabManual').addEventListener('click', () => setTab('manual'));
+    $('tabFoto').addEventListener('click', () => setTab('foto'));
+    setTab('manual');
+
+    // Survey manual
+    $('surveyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const mode = fd.get('mode');
+      const channelOrLocation = (fd.get('channel_or_location') || '').toString().trim();
+      const questions = (fd.get('questions') || '').toString().split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const payload = {
+        title: fd.get('title'),
+        description: fd.get('description') || undefined,
+        mode,
+        status: 'active',
+        interviewer_name: fd.get('interviewer_name') || undefined,
+        questions: questions.map((prompt, i) => ({ prompt, order_index: i + 1, type: 'text' }))
+      };
+      if (mode === 'virtual') payload.remote_channel = channelOrLocation || undefined;
+      if (mode === 'presencial') payload.location = channelOrLocation || undefined;
+      try {
+        const data = await api('/api/surveys', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+        log('Encuesta guardada', 'La encuesta "' + (data.survey?.title || '') + '" fue creada.');
+        e.target.reset();
+        e.target.mode.value = mode;
+        await refreshSurveys();
+      } catch (err) {
+        log('No se pudo guardar la encuesta', friendlyError(err.data || err.message));
+      }
+    });
+
+    // Survey from photo
+    $('createFromPhotoBtn').addEventListener('click', async () => {
+      const file = $('surveyImageInput').files?.[0];
+      if (!file) { $('photoStatus').textContent = 'Selecciona una foto primero.'; return; }
+      $('photoStatus').textContent = 'Leyendo la foto y creando la encuesta...';
+      try {
+        const fd = new FormData();
+        fd.append('image', file);
+        fd.append('mode', $('surveyImageMode').value || 'presencial');
+        const hint = $('surveyImageHint').value.trim();
+        if (hint) fd.append('hint', hint);
+        const generated = await api('/api/surveys/generate-from-image', { method:'POST', body: fd });
+        const draft = generated.draft;
+        const created = await api('/api/surveys/import', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(draft) });
+        $('photoStatus').textContent = 'Encuesta creada: ' + (created.survey?.title || 'Sin título');
+        log('Encuesta creada desde foto', 'Se creó "' + (created.survey?.title || '') + '" con ' + ((created.questions || []).length) + ' preguntas.');
+        $('surveyImageInput').value = '';
+        await refreshSurveys();
+      } catch (err) {
+        $('photoStatus').textContent = 'No se pudo crear desde la foto. Revisa la conexión e inténtalo de nuevo.';
+        log('No se pudo crear desde la foto', friendlyError(err.data || err.message));
+      }
+    });
+
+    // Entrevista paso a paso (micrófono + voz IA)
+    const interviewFiles = [];
+    const interviewManifest = [];
+    let interviewRecorder = null;
+    let interviewStream = null;
+    let interviewChunks = [];
+    let interviewTurnCount = 0;
+
+    function renderInterviewTurns() {
+      const box = $('interviewTurns');
+      if (!interviewManifest.length) {
+        box.innerHTML = '<p class="muted">Todavía no hay turnos grabados.</p>';
+        $('finishInterviewBtn').disabled = true;
+        return;
+      }
+      box.innerHTML = interviewManifest.map((item, i) => {
+        const label = item.type === 'upload' ? 'Tu voz' : 'Voz IA';
+        const detail = item.type === 'upload' ? 'Grabación' : (item.text || 'Respuesta');
+        return `<div class="p-3 rounded-xl bg-slate-800/70 border border-slate-700/50 flex items-start justify-between gap-2">
+          <span><b>${label}</b> <span class="muted">${escapeHtml(detail)}</span></span>
+          <span class="text-xs muted">${i + 1}</span>
+        </div>`;
+      }).join('');
+      $('finishInterviewBtn').disabled = false;
+    }
+
+    async function generateInterviewAnswer(answer) {
+      try {
+        const data = await api('/api/audio/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: answer, voice: $('interviewVoice').value || 'cedar', format: 'mp3' })
+        });
+        const asset = data.asset;
+        if (!asset || !asset.id) throw new Error('No se recibió el audio generado');
+        interviewManifest.push({ type: 'asset', assetId: asset.id, text: answer });
+        renderInterviewTurns();
+        const url = asset.public_url || asset.signed_url || asset.url;
+        if (url) new Audio(url).play().catch(() => {});
+        $('interviewAnswer').value = '';
+        $('recordStatus').textContent = 'Respuesta lista. Vuelve a grabar para seguir o termina para descargar.';
+        log('Turno agregado', { tu_voz: interviewTurnCount, respuesta_ia: answer });
+      } catch (err) {
+        $('recordStatus').textContent = 'No se pudo generar la respuesta. Revisa tu conexión e inténtalo de nuevo.';
+        log('No se pudo generar la respuesta', friendlyError(err.data || err.message));
+      }
+    }
+
+    $('recordBtn').addEventListener('click', async () => {
+      if (interviewRecorder && interviewRecorder.state === 'recording') {
+        interviewRecorder.stop();
+        return;
+      }
+
+      const answer = $('interviewAnswer').value.trim();
+      if (!answer) {
+        $('recordStatus').textContent = 'Escribe primero lo que debe responder la otra persona.';
+        return;
+      }
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          throw new Error('Grabación no disponible');
+        }
+        interviewStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const preferred = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+        interviewRecorder = new MediaRecorder(interviewStream, preferred ? { mimeType: preferred } : undefined);
+        interviewChunks = [];
+
+        interviewRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) interviewChunks.push(e.data);
+        };
+
+        interviewRecorder.onstop = async () => {
+          if (interviewStream) interviewStream.getTracks().forEach(t => t.stop());
+          const mimeType = interviewRecorder?.mimeType || preferred || 'audio/webm';
+          const blob = new Blob(interviewChunks, { type: mimeType });
+          if (blob.size > 0) {
+            const ext = mimeType.includes('mp4') ? 'm4a' : 'webm';
+            const file = new File([blob], `mi-parte-${interviewTurnCount + 1}.${ext}`, { type: mimeType });
+            interviewFiles.push(file);
+            interviewManifest.push({ type: 'upload', uploadIndex: interviewFiles.length - 1 });
+            interviewTurnCount += 1;
+            const previewUrl = URL.createObjectURL(blob);
+            $('lastUserAudio').src = previewUrl;
+            $('lastUserAudio').classList.remove('hidden-soft');
+          }
+          interviewRecorder = null;
+          interviewStream = null;
+          $('recordBtn').textContent = '🎤 Grabar mi parte';
+          $('recordStatus').textContent = 'Grabación guardada. Generando la respuesta...';
+          await generateInterviewAnswer(answer);
+        };
+
+        interviewRecorder.start();
+        $('recordBtn').textContent = '⏹ Detener grabación';
+        $('recordStatus').textContent = 'Grabando... vuelve a presionar cuando termines.';
+      } catch (err) {
+        $('recordStatus').textContent = 'No se pudo activar el micrófono. Abre la app con HTTPS o desde localhost.';
+        log('Micrófono no disponible', friendlyError(err.message || err));
+      }
+    });
+
+    $('finishInterviewBtn').addEventListener('click', async () => {
+      if (!interviewManifest.length) return;
+      $('finishInterviewBtn').disabled = true;
+      $('recordStatus').textContent = 'Armando la grabación final...';
+      try {
+        const fd = new FormData();
+        interviewFiles.forEach((f) => fd.append('files', f, f.name));
+        fd.append('manifest', JSON.stringify(interviewManifest));
+        fd.append('outputFormat', 'mp3');
+        fd.append('normalizeLoudness', 'true');
+        const data = await api('/api/audio/compose-sequence', { method: 'POST', body: fd });
+        const url = data.merged_asset?.public_url || data.merged_asset?.url;
+        if (!url) throw new Error('No se recibió el audio final');
+        setPlayer(url, 'habladata-entrevista.mp3', 'Entrevista completa lista para escuchar y descargar.');
+        downloadUrl(url, 'habladata-entrevista.mp3');
+        $('recordStatus').textContent = 'Listo. La entrevista completa se descargó.';
+        log('Entrevista completa', 'Se unieron ' + interviewManifest.length + ' turnos en un solo audio.');
+      } catch (err) {
+        $('finishInterviewBtn').disabled = false;
+        $('recordStatus').textContent = 'No se pudo armar el audio final. Inténtalo de nuevo.';
+        log('No se pudo armar la entrevista', friendlyError(err.data || err.message));
+      }
+    });
+
+    // Demo two voices
+    $('demoTwoVoicesBtn').addEventListener('click', async () => {
+      $('demoStatus').textContent = 'Generando audio de ejemplo con dos voces...';
+      try {
+        const data = await api('/api/audio/demo-two-voices', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            interviewerName: 'Ana',
+            topic: 'la atención recibida hoy',
+            interviewerVoice: $('demoInterviewerVoice').value || 'marin',
+            intervieweeVoice: $('demoIntervieweeVoice').value || 'cedar'
+          })
+        });
+        const url = data.merged?.public_url || data.merged?.url;
+        if (url) {
+          $('demoPlayer').src = url;
+          $('demoPlayer').play().catch(()=>{});
+          $('downloadDemoLink').href = url;
+          $('downloadDemoLink').onclick = (e) => { e.preventDefault(); downloadUrl(url, 'habladata-encuesta-dos-voces.mp3'); };
+          setPlayer(url, 'habladata-encuesta-dos-voces.mp3', 'Audio de ejemplo con 2 voces listo.');
+          $('demoStatus').textContent = 'Audio generado. Puedes escucharlo o descargarlo.';
+          log('Demo de 2 voces generado', 'Se creó un audio con voz de encuestador y encuestado.');
+        } else {
+          $('demoStatus').textContent = 'Se generó el audio, pero no se pudo cargar la vista previa.';
+        }
+      } catch (err) {
+        $('demoStatus').textContent = 'No se pudo generar el demo en este momento.';
+        log('No se pudo generar el demo', friendlyError(err.data || err.message));
+      }
+    });
+
+    // Make default demo downloadable via blob too
+    $('downloadDemoLink').addEventListener('click', (e) => {
+      const href = $('downloadDemoLink').getAttribute('href');
+      if (!href) return;
+      e.preventDefault();
+      downloadUrl(href, 'habladata-encuesta-dos-voces.mp3');
+    });
+
+    // Merge
+    $('mergeFiles').addEventListener('change', (e) => {
+      const names = [...(e.target.files || [])].map(f => f.name);
+      $('mergeFilesHint').textContent = names.length ? ('Seleccionados: ' + names.join(', ')) : '';
+    });
+    $('mergeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const files = form.querySelector('input[name="files"]').files;
+      if (!files || files.length < 2) { log('Faltan audios', 'Selecciona al menos 2 audios para unir.'); return; }
+      const fd = new FormData();
+      [...files].forEach(f => fd.append('files', f));
+      fd.append('outputFormat', 'mp3');
+      fd.append('normalizeLoudness', 'true');
+      try {
+        log('Uniendo audios...', 'Esto puede tardar unos segundos.');
+        const data = await api('/api/audio/merge', { method:'POST', body: fd });
+        const playable = extractPlayableUrl(data);
+        if (playable) {
+          const name = (($('mergeName').value || 'encuesta-unida').trim() || 'encuesta-unida') + '.mp3';
+          setPlayer(playable.url, name, 'Audios unidos en un solo archivo.');
+          downloadUrl(playable.url, name);
+          log('Audios unidos', 'Se creó un solo audio y comenzó la descarga.');
+        }
+      } catch (err) {
+        log('No se pudieron unir los audios', friendlyError(err.data || err.message));
+      }
+    });
+
+    // Modify
+    $('modifyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const file = form.querySelector('input[name="file"]').files?.[0];
+      if (!file) { log('Falta audio', 'Selecciona un audio para modificar.'); return; }
+      const fd = new FormData();
+      fd.append('file', file);
+      ['startSec','endSec','speed','volumeDb'].forEach(name => { const v = form[name].value; if (v !== '') fd.append(name, v); });
+      fd.append('normalizeLoudness', form.normalizeLoudness.checked ? 'true' : 'false');
+      fd.append('outputFormat', 'mp3');
+      try {
+        log('Mejorando audio...', 'Aplicando cambios.');
+        const data = await api('/api/audio/modify', { method:'POST', body: fd });
+        const playable = extractPlayableUrl(data);
+        if (playable) {
+          setPlayer(playable.url, 'audio-mejorado.mp3', 'Audio modificado listo.');
+          downloadUrl(playable.url, 'audio-mejorado.mp3');
+          log('Audio modificado', 'El audio quedó listo y comenzó la descarga.');
+        }
+      } catch (err) {
+        log('No se pudo modificar el audio', friendlyError(err.data || err.message));
+      }
+    });
+
+    // Response
+    $('responseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries([...fd.entries()].map(([k,v]) => [k, String(v).trim()]).filter(([,v]) => v));
+      try {
+        await api('/api/responses', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+        log('Respuesta guardada', 'La respuesta se guardó correctamente.');
+        e.target.reset();
+        await refreshSurveys();
+      } catch (err) {
+        log('No se pudo guardar la respuesta', friendlyError(err.data || err.message));
+      }
+    });
+
+    $('refreshSurveysBtn').addEventListener('click', refreshSurveys);
+    $('clearLogBtn').addEventListener('click', () => { logEl.textContent = 'Listo.'; });
+
+    // PWA install
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $('installBox').classList.remove('hidden-soft');
+    });
+    $('installBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch {}
+      deferredInstallPrompt = null;
+      $('installBox').classList.add('hidden-soft');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

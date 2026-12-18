@@ -1,0 +1,19 @@
+﻿{
+  "name": "HablaData",
+  "short_name": "HablaData",
+  "description": "Crea encuestas, captura respuestas y genera audios de encuestas de forma simple.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0ea5a4",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
