@@ -2,19 +2,14 @@
 
 [build]
   publish = "public"
-  command = "npm run build"
+  command = "node scripts/write-redirects.js && npm run build"
 
 [build.environment]
   NODE_VERSION = "20"
   NPM_FLAGS = "--include=dev"
 
-# La app necesita un backend Node para ffmpeg, Supabase Service Role y TTS.
-# Define API_ORIGIN en Netlify (por ejemplo https://habladata-backend.onrender.com).
-[[redirects]]
-  from = "/api/*"
-  to = "${API_ORIGIN}/api/:splat"
-  status = 200
-  force = true
+# El proxy /api/* se genera en public/_redirects desde la variable API_ORIGIN.
+# Netlify no sustituye variables dentro de [[redirects]], por eso se hace en el build.
 
 [[headers]]
   for = "/manifest.webmanifest"

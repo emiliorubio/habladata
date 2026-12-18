@@ -29,3 +29,6 @@ Thumbs.db
 .netlify/
 .agents/
 opencode.jsonc
+
+# Generated at build time from API_ORIGIN
+public/_redirects
