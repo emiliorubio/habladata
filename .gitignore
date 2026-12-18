@@ -25,5 +25,7 @@ yarn-error.log*
 Thumbs.db
 *.swp
 
-# Netlify local state
+# Netlify local state and agent setup
 .netlify/
+.agents/
+opencode.jsonc
