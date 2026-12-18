@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: habladata-backend
+    env: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: TTS_API_KEY
+        sync: false
+      - key: SURVEY_AI_API_KEY
+        sync: false
+      - key: TTS_INSTRUCTIONS
+        sync: false
