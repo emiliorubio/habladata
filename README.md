@@ -95,6 +95,22 @@ La app quedará en `http://localhost:3000` (interfaz en `/`).
 - En el teléfono, para probar micrófono/instalación, publica el puerto 3000 con un túnel HTTPS (por ejemplo `cloudflared tunnel --url http://localhost:3000` o `ngrok http 3000`) y abre la URL `https://...` que te den.
 - La grabación en la app funciona con Chrome/Android y Safari/iOS cuando la página se abre en un contexto seguro.
 
+## Despliegue (GitHub + Netlify)
+
+El repositorio ya trae `netlify.toml` con la estrategia recomendada:
+
+- **Netlify** publica solo la interfaz (`public/`) y el PWA.
+- Las peticiones `/api/*` se redirigen a un **backend Node** mediante la variable `API_ORIGIN`.
+- El backend Node (Render/Railway/Fly.io/etc.) es donde deben vivir `SUPABASE_SERVICE_ROLE_KEY`, `TTS_API_KEY` y `ffmpeg`. Nunca subas `.env` a GitHub.
+
+En Netlify:
+1. Importa el repositorio de GitHub.
+2. Build command: `npm run build` (ya viene en `netlify.toml`).
+3. Publish directory: `public` (ya viene en `netlify.toml`).
+4. Agrega la variable de entorno `API_ORIGIN` con la URL de tu backend.
+
+> No conviene correr todo el backend directamente en Netlify Functions todavía: `ffmpeg`, las subidas grandes y el procesamiento de audio pueden superar los límites de tiempo/tamaño de las funciones serverless.
+
 ## Endpoints principales
 ### Encuestas
 - `POST /api/surveys` Crea encuesta (virtual/presencial) y preguntas

@@ -1,0 +1,32 @@
+[build]
+  publish = "public"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--include=dev"
+
+# La app necesita un backend Node para ffmpeg, Supabase Service Role y TTS.
+# Define API_ORIGIN en Netlify (por ejemplo https://habladata-backend.onrender.com).
+[[redirects]]
+  from = "/api/*"
+  to = "${API_ORIGIN}/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
